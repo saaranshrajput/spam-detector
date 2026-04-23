@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spam Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <h2>Loading...</h2>
+    </div>
+
+<div class="card">
+    <h1>📧 Spam Detector</h1>
+    <p class="subtitle">AI-powered email classification</p>
+
+    <form method="POST">
+        <textarea name="message" placeholder="Paste your message here..." required>{{ message }}</textarea>
+        <button type="submit" onclick="this.innerText='Analyzing...'">Analyze Message</button>
+    </form>
+
+    {% if result %}
+        <div class="result {{ result }}">
+            {{ result }}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    // ================= PAGE LOAD =================
+    window.addEventListener("load", () => {
+        // Fade-in
+        document.body.classList.add("loaded");
+    
+        // Hide loader
+        const loader = document.getElementById("loader");
+        if (loader) {
+            setTimeout(() => {
+                loader.style.display = "none";
+            }, 500);
+        }
+    
+        // Typing animation (only if element exists)
+        const typingEl = document.querySelector(".typing");
+        if (typingEl) {
+            const text = "Spam Detection System";
+            let i = 0;
+            typingEl.innerHTML = "";
+    
+            function typeEffect() {
+                if (i < text.length) {
+                    typingEl.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeEffect, 60);
+                }
+            }
+            typeEffect();
+        }
+    });
+    
+    
+    // ================= PAGE TRANSITION =================
+    document.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", function(e) {
+            const href = this.getAttribute("href");
+    
+            // Only internal links
+            if (href && href.startsWith("/")) {
+                e.preventDefault();
+    
+                document.body.classList.remove("loaded");
+                document.body.classList.add("fade-out");
+    
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 400);
+            }
+        });
+    });
+    
+    
+    // ================= RIPPLE EFFECT (MOBILE SAFE) =================
+    document.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", function(e) {
+            const rect = this.getBoundingClientRect();
+            const circle = document.createElement("span");
+    
+            // Works for both mouse & touch
+            const x = (e.clientX ? e.clientX : rect.left + rect.width / 2) - rect.left;
+            const y = (e.clientY ? e.clientY : rect.top + rect.height / 2) - rect.top;
+    
+            circle.style.left = x + "px";
+            circle.style.top = y + "px";
+    
+            this.appendChild(circle);
+    
+            setTimeout(() => {
+                circle.remove();
+            }, 600);
+        });
+    });
+    
+    
+    // ================= CLICK SOUND =================
+    try {
+        const clickSound = new Audio("{{ url_for('static', filename='click.mp3') }}");
+    
+        document.querySelectorAll("button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                clickSound.currentTime = 0;
+                clickSound.play().catch(() => {
+                    // Ignore autoplay restriction errors
+                });
+            });
+        });
+    } catch (error) {
+        console.log("Sound not supported or file missing");
+    }
+    </script>
+
+</body>
+</html>
